@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced VPN Control Center</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: #0a0a1a;
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        #particles-js {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255, 0, 0, 0.3);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo h1 {
+            font-size: 28px;
+            margin-left: 10px;
+            background: linear-gradient(90deg, #ff0000, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(45deg, #ff0000, #990000);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin-left: 30px;
+        }
+        
+        nav ul li a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        nav ul li a:hover {
+            color: #ff6b6b;
+        }
+        
+        .main-content {
+            display: flex;
+            flex: 1;
+            padding: 40px 0;
+            gap: 30px;
+        }
+        
+        .server-info {
+            flex: 1;
+        }
+        
+        .server-info h2 {
+            font-size: 42px;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #ff0000, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .server-info p {
+            font-size: 18px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: #ccc;
+        }
+        
+        .connection-status {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .status-dot {
+            width: 15px;
+            height: 15px;
+            background-color: #ff0000;
+            border-radius: 50%;
+            margin-right: 10px;
+            animation: pulse 2s infinite;
+        }
+        
+        .ping-status {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        
+        .ping-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin-right: 15px;
+            min-width: 80px;
+        }
+        
+        .ping-good {
+            color: #4caf50;
+        }
+        
+        .ping-medium {
+            color: #ff9800;
+        }
+        
+        .ping-bad {
+            color: #f44336;
+        }
+        
+        .ping-bar {
+            flex-grow: 1;
+            height: 10px;
+            background: #333;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .ping-fill {
+            height: 100%;
+            width: 30%;
+            border-radius: 5px;
+            transition: width 0.5s, background 0.5s;
+        }
+        
+        .ping-indicators {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 5px;
+            font-size: 12px;
+            color: #888;
+        }
+        
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(255, 0, 0, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 0, 0, 0);
+            }
+        }
+        
+        .connect-btn {
+            background: linear-gradient(45deg, #ff0000, #990000);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+        
+        .connect-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(255, 0, 0, 0.3);
+        }
+        
+        .server-select {
+            flex: 1;
+            background: rgba(20, 20, 40, 0.7);
+            border-radius: 15px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 0, 0, 0.2);
+        }
+        
+        .server-select h3 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #ff6b6b;
+        }
+        
+        .server-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .server-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.3s;
+            text-align: center;
+            position: relative;
+        }
+        
+        .server-ping {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            font-size: 12px;
+            padding: 2px 5px;
+            border-radius: 3px;
+            background: rgba(0, 0, 0, 0.5);
+        }
+        
+        .server-item:hover {
+            background: rgba(255, 0, 0, 0.2);
+            transform: translateY(-5px);
+        }
+        
+        .server-item.active {
+            background: rgba(255, 0, 0, 0.3);
+            border: 1px solid #ff0000;
+        }
+        
+        .control-panel {
+            background: rgba(20, 20, 40, 0.7);
+            border-radius: 15px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 0, 0, 0.2);
+            margin-top: 30px;
+        }
+        
+        .control-panel h3 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #ff6b6b;
+        }
+        
+        .control-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        
+        .control-label {
+            display: flex;
+            align-items: center;
+            font-size: 18px;
+        }
+        
+        .control-label i {
+            margin-right: 10px;
+            color: #ff6b6b;
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #333;
+            transition: .4s;
+            border-radius: 30px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: #ff0000;
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(30px);
+        }
+        
+        .activate-all {
+            background: linear-gradient(45deg, #ff0000, #990000);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        .activate-all:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(255, 0, 0, 0.3);
+        }
+        
+        .scent-animation {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-size: 24px;
+            color: #ff6b6b;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        
+        .scent-active {
+            opacity: 1;
+            animation: float 3s infinite;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(10deg);
+            }
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px 0;
+            color: #ccc;
+            border-top: 1px solid rgba(255, 0, 0, 0.3);
+            margin-top: auto;
+        }
+        
+        @media (max-width: 900px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            nav ul {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="particles-js"></div>
+    <div class="scent-animation" id="scentAnimation">
+        <i class="fas fa-cloud"></i> Room Scent Activated
+    </div>
+    
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">VIP</div>
+                <h1>Room Wangi Paket Push Rank</h1>
+            </div>
+            
+            <nav>
+                <ul>
+                    <li><a href="#">Home</a></li>
+                    <li><a href="#">Servers</a></li>
+                    <li><a href="#">Features</a></li>
+                    <li><a href="#">Support</a></li>
+                </ul>
+            </nav>
+        </header>
+        
+        <div class="main-content">
+            <div class="server-info">
+                <h2>TWINTube Control Bot System</h2>
+                <p>Recomended RW VIP 2025 Dengan Server Premium Terjaga Aman Menemukan Anda Lawan BOT dan Bisa hindari dari Player Hard .</p>
+                
+                <div class="connection-status">
+                    <div class="status-dot"></div>
+                    <span>Currently disconnected</span>
+                </div>
+                
+                <div class="ping-status">
+                    <div class="ping-value" id="pingValue">-- ms</div>
+                    <div class="ping-bar">
+                        <div class="ping-fill" id="pingFill"></div>
+                    </div>
+                    <div class="ping-indicators">
+                        <span>Excellent</span>
+                        <span>Good</span>
+                        <span>Fair</span>
+                        <span>Poor</span>
+                    </div>
+                </div>
+                
+                <button class="connect-btn">Connect Now</button>
+                
+                <div class="control-panel">
+                    <h3>Advanced Features</h3>
+                    
+                    <div class="control-item">
+                        <div class="control-label">
+                            <i class="fas fa-robot"></i>
+                            <span>Enemy Bot Rank</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="enemyBotToggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="control-item">
+                        <div class="control-label">
+                            <i class="fas fa-bug"></i>
+                            <span>Hindari Player Hard</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="bugMatchToggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="control-item">
+                        <div class="control-label">
+                            <i class="fas fa-wind"></i>
+                            <span>Bug Unlimited (Fleksibel)</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="roomScentToggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <button class="activate-all" id="activateAll">Activate All Features</button>
+                </div>
+            </div>
+            
+            <div class="server-select">
+                <h3>Select Server Location</h3>
+                
+                <div class="server-list">
+                    <div class="server-item">
+                        Hong Kong
+                        <span class="server-ping">28ms</span>
+                    </div>
+                    <div class="server-item">
+                        Laos
+                        <span class="server-ping">42ms</span>
+                    </div>
+                    <div class="server-item">
+                        Cambodia
+                        <span class="server-ping">38ms</span>
+                    </div>
+                    <div class="server-item">
+                        Estonia
+                        <span class="server-ping">62ms</span>
+                    </div>
+                    <div class="server-item">
+                        United States
+                        <span class="server-ping">112ms</span>
+                    </div>
+                    <div class="server-item">
+                        United Kingdom
+                        <span class="server-ping">45ms</span>
+                    </div>
+                    <div class="server-item">
+                        Japan
+                        <span class="server-ping">62ms</span>
+                    </div>
+                    <div class="server-item">
+                        Germany
+                        <span class="server-ping">52ms</span>
+                    </div>
+                </div>
+                
+                <h3>Connection Log</h3>
+                <div class="log-container" style="background: rgba(0, 0, 0, 0.3); padding: 15px; border-radius: 10px; height: 200px; overflow-y: auto; margin-top: 15px; font-family: monospace;">
+                    <div>> System initialized</div>
+                    <div>> Waiting for user command</div>
+                    <div>> VPN servers loaded</div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>© TWINTube 2023 Advanced RW Control | All Rights Reserved</p>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize particles.js
+            particlesJS('particles-js', {
+                particles: {
+                    number: {
+                        value: 80,
+                        density: {
+                            enable: true,
+                            value_area: 800
+                        }
+                    },
+                    color: {
+                        value: "#ff0000"
+                    },
+                    shape: {
+                        type: "circle",
+                        stroke: {
+                            width: 0,
+                            color: "#000000"
+                        }
+                    },
+                    opacity: {
+                        value: 0.5,
+                        random: true,
+                        anim: {
+                            enable: true,
+                            speed: 1,
+                            opacity_min: 0.1,
+                            sync: false
+                        }
+                    },
+                    size: {
+                        value: 3,
+                        random: true,
+                        anim: {
+                            enable: true,
+                            speed: 2,
+                            size_min: 0.1,
+                            sync: false
+                        }
+                    },
+                    line_linked: {
+                        enable: true,
+                        distance: 150,
+                        color: "#ff0000",
+                        opacity: 0.4,
+                        width: 1
+                    },
+                    move: {
+                        enable: true,
+                        speed: 2,
+                        direction: "none",
+                        random: true,
+                        straight: false,
+                        out_mode: "out",
+                        bounce: false,
+                        attract: {
+                            enable: false,
+                            rotateX: 600,
+                            rotateY: 1200
+                        }
+                    }
+                },
+                interactivity: {
+                    detect_on: "canvas",
+                    events: {
+                        onhover: {
+                            enable: true,
+                            mode: "grab"
+                        },
+                        onclick: {
+                            enable: true,
+                            mode: "push"
+                        },
+                        resize: true
+                    },
+                    modes: {
+                        grab: {
+                            distance: 140,
+                            line_linked: {
+                                opacity: 1
+                            }
+                        },
+                        push: {
+                            particles_nb: 4
+                        }
+                    }
+                },
+                retina_detect: true
+            });
+            
+            // Server selection logic
+            const serverItems = document.querySelectorAll('.server-item');
+            serverItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    serverItems.forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Update ping value based on selected server
+                    const ping = parseInt(this.querySelector('.server-ping').textContent);
+                    updatePingDisplay(ping);
+                    
+                    // Add to log
+                    addToLog(`> Selected server: ${this.textContent.trim()} (${ping}ms)`);
+                });
+            });
+            
+            // Connect button logic
+            const connectBtn = document.querySelector('.connect-btn');
+            const statusDot = document.querySelector('.status-dot');
+            const statusText = document.querySelector('.connection-status span');
+            
+            connectBtn.addEventListener('click', function() {
+                if (statusDot.style.backgroundColor === 'green') {
+                    statusDot.style.backgroundColor = '#ff0000';
+                    statusText.textContent = 'Currently disconnected';
+                    connectBtn.textContent = 'Connect Now';
+                    addToLog('> VPN disconnected');
+                    
+                    // Reset ping display when disconnected
+                    document.getElementById('pingValue').textContent = '-- ms';
+                    document.getElementById('pingFill').style.width = '0%';
+                } else {
+                    statusDot.style.backgroundColor = 'green';
+                    statusText.textContent = 'Connected securely';
+                    connectBtn.textContent = 'Disconnect';
+                    
+                    // Get ping from selected server
+                    const activeServer = document.querySelector('.server-item.active');
+                    let ping = 50; // Default value
+                    if (activeServer) {
+                        ping = parseInt(activeServer.querySelector('.server-ping').textContent);
+                    }
+                    
+                    updatePingDisplay(ping);
+                    addToLog('> VPN connected successfully');
+                }
+            });
+            
+            // Enemy Bot toggle
+            const enemyBotToggle = document.getElementById('enemyBotToggle');
+            enemyBotToggle.addEventListener('change', function() {
+                if (this.checked) {
+                    addToLog('> Enemy Bot activated');
+                } else {
+                    addToLog('> Enemy Bot deactivated');
+                }
+            });
+            
+            // Bug Match toggle
+            const bugMatchToggle = document.getElementById('bugMatchToggle');
+            bugMatchToggle.addEventListener('change', function() {
+                if (this.checked) {
+                    addToLog('> Bug Match Server Bot activated');
+                    simulateBugMatch();
+                } else {
+                    addToLog('> Bug Match Server Bot deactivated');
+                }
+            });
+            
+            // Room Scent toggle
+            const roomScentToggle = document.getElementById('roomScentToggle');
+            const scentAnimation = document.getElementById('scentAnimation');
+            
+            roomScentToggle.addEventListener('change', function() {
+                if (this.checked) {
+                    scentAnimation.classList.add('scent-active');
+                    addToLog('> Room scent activated');
+                    document.body.classList.add('scented');
+                } else {
+                    scentAnimation.classList.remove('scent-active');
+                    addToLog('> Room scent deactivated');
+                    document.body.classList.remove('scented');
+                }
+            });
+            
+            // Activate All button
+            const activateAllBtn = document.getElementById('activateAll');
+            activateAllBtn.addEventListener('click', function() {
+                enemyBotToggle.checked = true;
+                bugMatchToggle.checked = true;
+                roomScentToggle.checked = true;
+                
+                scentAnimation.classList.add('scent-active');
+                document.body.classList.add('scented');
+                
+                addToLog('> All features activated');
+                simulateBugMatch();
+            });
+            
+            // Add to log function
+            function addToLog(message) {
+                const logContainer = document.querySelector('.log-container');
+                const newEntry = document.createElement('div');
+                newEntry.textContent = message;
+                logContainer.appendChild(newEntry);
+                logContainer.scrollTop = logContainer.scrollHeight;
+            }
+            
+            // Simulate bug match
+            function simulateBugMatch() {
+                addToLog('> Scanning for server bugs...');
+                
+                setTimeout(() => {
+                    addToLog('> Found 3 potential vulnerabilities');
+                }, 1000);
+                
+                setTimeout(() => {
+                    addToLog('> Exploiting security loopholes...');
+                }, 2000);
+                
+                setTimeout(() => {
+                    addToLog('> Bug match completed successfully');
+                }, 3000);
+            }
+            
+            // Update ping display
+            function updatePingDisplay(ping) {
+                const pingValue = document.getElementById('pingValue');
+                const pingFill = document.getElementById('pingFill');
+                
+                pingValue.textContent = `${ping} ms`;
+                
+                // Calculate percentage for visual indicator (lower ping = better)
+                let percentage = 100 - Math.min(ping, 100);
+                pingFill.style.width = `${percentage}%`;
+                
+                // Set color based on ping value
+                if (ping < 30) {
+                    pingValue.className = 'ping-value ping-good';
+                    pingFill.style.background = '#4caf50';
+                } else if (ping < 60) {
+                    pingValue.className = 'ping-value ping-medium';
+                    pingFill.style.background = '#ff9800';
+                } else {
+                    pingValue.className = 'ping-value ping-bad';
+                    pingFill.style.background = '#f44336';
+                }
+            }
+            
+            // Initialize with first server selected
+            serverItems[0].classList.add('active');
+            
+            // Simulate random ping fluctuations
+            setInterval(() => {
+                if (statusDot.style.backgroundColor === 'green') {
+                    const activeServer = document.querySelector('.server-item.active');
+                    if (activeServer) {
+                        const basePing = parseInt(activeServer.querySelector('.server-ping').textContent);
+                        const randomPing = basePing + Math.floor(Math.random() * 20) - 10;
+                        updatePingDisplay(Math.max(10, randomPing));
+                    }
+                }
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
